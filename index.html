@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleek Todo Dashboard</title>
+    <!-- Google Fonts: Outfit for headings, Inter for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon"></div>
+                <h2>TaskMaster</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-filter="all">
+                    <span class="nav-icon">📊</span> All Tasks
+                </a>
+                <a href="#" class="nav-item" data-filter="today">
+                    <span class="nav-icon">⭐</span> Today
+                </a>
+                <a href="#" class="nav-item" data-filter="high">
+                    <span class="nav-icon">🔥</span> High Priority
+                </a>
+                <a href="#" class="nav-item" data-filter="completed">
+                    <span class="nav-icon">✅</span> Completed
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="streak-card">
+                    <div class="streak-icon">🏆</div>
+                    <div class="streak-info">
+                        <span class="streak-title">Current Streak</span>
+                        <span class="streak-value" id="streak-counter">0 Days</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-input" placeholder="Search tasks...">
+                </div>
+                <div class="header-actions">
+                    <button id="export-btn" class="secondary-btn" title="Export Tasks">Export</button>
+                    <button id="import-btn" class="secondary-btn" title="Import Tasks">Import</button>
+                    <input type="file" id="import-file" accept=".json" style="display: none;">
+                    <div class="profile-avatar">U</div>
+                </div>
+            </header>
+
+            <!-- Metrics Overview -->
+            <section class="metrics-section">
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-title">Total Tasks</span>
+                        <div class="metric-icon blue-bg">📋</div>
+                    </div>
+                    <h3 class="metric-value" id="total-tasks-count">0</h3>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-title">Completed</span>
+                        <div class="metric-icon green-bg">✓</div>
+                    </div>
+                    <h3 class="metric-value" id="completed-tasks-count">0</h3>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-title">Pending</span>
+                        <div class="metric-icon orange-bg">⏳</div>
+                    </div>
+                    <h3 class="metric-value" id="pending-tasks-count">0</h3>
+                </div>
+                
+                <!-- Progress Card -->
+                <div class="metric-card progress-card">
+                    <div class="progress-info">
+                        <span class="progress-title">Completion Rate</span>
+                        <span class="progress-percentage" id="completion-rate">0%</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="progress-bar-fill"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Task Area -->
+            <section class="tasks-section">
+                <div class="tasks-header">
+                    <h2>Your Tasks</h2>
+                    <button id="open-add-modal-btn" class="primary-btn">+ New Task</button>
+                </div>
+                
+                <div class="task-list" id="task-list">
+                    <!-- Tasks will be injected here via JS -->
+                    <div class="empty-state" id="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <h3>No tasks found</h3>
+                        <p>Create a new task to get started on your goals.</p>
+                        <button id="load-demo-btn" class="secondary-btn">Load Demo Tasks</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add/Edit Task Modal -->
+    <div class="modal-overlay" id="task-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Create New Task</h3>
+                <button class="close-modal" id="close-modal-btn">&times;</button>
+            </div>
+            <form id="task-form">
+                <input type="hidden" id="task-id">
+                <div class="form-group">
+                    <label for="task-title">Title</label>
+                    <input type="text" id="task-title" required placeholder="What needs to be done?">
+                </div>
+                <div class="form-row">
+                    <div class="form-group half-width">
+                        <label for="task-category">Category</label>
+                        <select id="task-category">
+                            <option value="Work">Work</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Fitness">Fitness</option>
+                            <option value="Study">Study</option>
+                        </select>
+                    </div>
+                    <div class="form-group half-width">
+                        <label for="task-priority">Priority</label>
+                        <select id="task-priority">
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="task-due-date">Due Date</label>
+                    <input type="date" id="task-due-date">
+                </div>
+                <div class="form-group">
+                    <label for="task-notes">Notes / Description</label>
+                    <textarea id="task-notes" rows="3" placeholder="Add extra details..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="secondary-btn" id="cancel-modal-btn">Cancel</button>
+                    <button type="submit" class="primary-btn">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
